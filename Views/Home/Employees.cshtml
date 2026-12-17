@@ -1,0 +1,47 @@
+@model List<CompanyManagementERP.Models.EmployeeRecord>
+@{
+    ViewData["Title"] = "HR & Salary Payroll";
+}
+
+<h1 style="margin-top:0;">HR, Employee &amp; Salary Payroll</h1>
+
+<div class="erp-card">
+    <h2 style="margin-top:0;">Add Employee</h2>
+    <form asp-action="AddEmployee" method="post" class="form-row">
+        <div><label>Emp Code</label><input class="inp" name="empCode" placeholder="EMP-004" /></div>
+        <div><label>Full Name</label><input class="inp" name="fullName" required placeholder="Employee name" /></div>
+        <div><label>Department</label><input class="inp" name="department" value="Engineering" /></div>
+        <div><label>Designation</label><input class="inp" name="designation" value="Software Engineer" /></div>
+        <div><label>Email</label><input class="inp" type="email" name="email" placeholder="emp@companyerp.in" /></div>
+        <div><label>Base Salary (Rs.)</label><input class="inp" type="number" name="baseSalary" value="45000" /></div>
+        <div><label>Days Present</label><input class="inp" type="number" name="daysPresent" value="26" max="26" min="1" /></div>
+        <div><button type="submit" class="btn-erp" style="width:100%;">Add Employee</button></div>
+    </form>
+</div>
+
+<div class="erp-card">
+    <h2 style="margin-top:0;">Payroll Directory (@Model.Count)</h2>
+    <table class="erp-table">
+        <thead><tr><th>Code</th><th>Name</th><th>Dept / Role</th><th>Base</th><th>Attendance</th><th>Net Salary</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>
+            @foreach (var e in Model)
+            {
+                <tr>
+                    <td>@e.EmpCode</td>
+                    <td>@e.FullName</td>
+                    <td>@e.Department<br /><small style="color:var(--text-muted)">@e.Designation</small></td>
+                    <td>Rs. @e.BaseSalary.ToString("N0")</td>
+                    <td>@e.DaysPresent / @e.WorkingDays</td>
+                    <td><strong>Rs. @e.NetSalary.ToString("N0")</strong></td>
+                    <td><span class="pill @(e.SalaryPaid ? "pill-green" : "pill-amber")">@(e.SalaryPaid ? "Paid" : "Pending")</span></td>
+                    <td>
+                        <form asp-action="ToggleSalaryPaid" method="post">
+                            <input type="hidden" name="id" value="@e.Id" />
+                            <button type="submit" class="btn-sm">@(e.SalaryPaid ? "Mark Pending" : "Disburse Salary")</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,39 @@
+@model List<CompanyManagementERP.Models.ProductItem>
+@{
+    ViewData["Title"] = "Inventory & Products";
+}
+
+<h1 style="margin-top:0;">Inventory &amp; Product Management</h1>
+
+<div class="erp-card">
+    <h2 style="margin-top:0;">Add Product</h2>
+    <form asp-action="AddProduct" method="post" class="form-row">
+        <div><label>SKU</label><input class="inp" name="sku" placeholder="SKU-104" /></div>
+        <div><label>Product Name</label><input class="inp" name="name" required placeholder="Product title" /></div>
+        <div><label>Category</label><input class="inp" name="category" value="Hardware" /></div>
+        <div><label>Stock Qty</label><input class="inp" type="number" name="stockQty" value="20" /></div>
+        <div><label>Reorder Level</label><input class="inp" type="number" name="reorderLevel" value="10" /></div>
+        <div><label>Unit Price (Rs.)</label><input class="inp" type="number" name="unitPrice" value="1500" /></div>
+        <div><button type="submit" class="btn-erp" style="width:100%;">Add Product</button></div>
+    </form>
+</div>
+
+<div class="erp-card">
+    <h2 style="margin-top:0;">Product Catalog (@Model.Count)</h2>
+    <table class="erp-table">
+        <thead><tr><th>SKU</th><th>Name</th><th>Category</th><th>Stock</th><th>Unit Price</th><th>Status</th></tr></thead>
+        <tbody>
+            @foreach (var p in Model)
+            {
+                <tr>
+                    <td>@p.Sku</td>
+                    <td>@p.Name</td>
+                    <td>@p.Category</td>
+                    <td>@p.StockQty</td>
+                    <td>Rs. @p.UnitPrice.ToString("N0")</td>
+                    <td><span class="pill @(p.IsLowStock ? "pill-red" : "pill-green")">@(p.IsLowStock ? "Low Stock" : "In Stock")</span></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

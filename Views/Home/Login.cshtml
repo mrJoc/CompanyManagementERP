@@ -1,0 +1,37 @@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ERP Login - CompanyManagementERP</title>
+    <link rel="stylesheet" href="~/css/erp.css" asp-append-version="true" />
+</head>
+<body style="display:flex; align-items:center; justify-content:center; min-height:100vh; padding:24px;">
+    <div class="erp-card" style="width:100%; max-width:400px; padding:30px;">
+        <h2 style="margin-top:0; color:var(--navy); text-align:center;">CompanyERP Login</h2>
+        <p style="color:var(--text-muted); text-align:center; font-size:0.9rem;">ASP.NET Core MVC + ADO.NET Enterprise Portal</p>
+        @if (ViewBag.Error != null)
+        {
+            <div class="pill pill-red" style="display:block; text-align:center; padding:8px; margin-bottom:12px;">@ViewBag.Error</div>
+        }
+        <form asp-action="Login" method="post" style="display:flex; flex-direction:column; gap:12px;">
+            <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+            <div>
+                <label>Username</label>
+                <input class="inp" name="username" required value="admin@companyerp.in" />
+            </div>
+            <div>
+                <label>Password</label>
+                <input class="inp" type="password" name="password" required placeholder="Enter password" />
+            </div>
+            <button type="submit" class="btn-erp">Sign In</button>
+        </form>
+        <p style="text-align:center; font-size:0.84rem; color:var(--text-muted); margin-top:16px; margin-bottom:0;">
+            Demo: <strong>admin@companyerp.in</strong> / <strong>Admin@123</strong>
+        </p>
+    </div>
+</body>
+</html>

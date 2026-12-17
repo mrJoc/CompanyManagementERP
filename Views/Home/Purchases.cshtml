@@ -1,0 +1,45 @@
+@model List<CompanyManagementERP.Models.PurchaseOrder>
+@{
+    ViewData["Title"] = "Purchase Orders";
+    var products = ViewBag.Products as List<CompanyManagementERP.Models.ProductItem> ?? new();
+}
+
+<h1 style="margin-top:0;">Purchase Management (ADO.NET Transactions)</h1>
+
+<div class="erp-card">
+    <h2 style="margin-top:0;">Record New Purchase Order</h2>
+    <form asp-action="RecordPurchase" method="post" class="form-row">
+        <div>
+            <label>Product</label>
+            <select class="inp" name="productId">
+                @foreach (var p in products)
+                {
+                    <option value="@p.Id">@p.Name (Stock: @p.StockQty)</option>
+                }
+            </select>
+        </div>
+        <div><label>Supplier Name</label><input class="inp" name="supplierName" required placeholder="Supplier Pvt Ltd" /></div>
+        <div><label>Quantity</label><input class="inp" type="number" name="quantity" value="10" min="1" /></div>
+        <div><label>Total Cost (Rs.)</label><input class="inp" type="number" name="totalCost" value="25000" /></div>
+        <div><button type="submit" class="btn-erp" style="width:100%;">Record Purchase</button></div>
+    </form>
+</div>
+
+<div class="erp-card">
+    <h2 style="margin-top:0;">Purchase History (@Model.Count)</h2>
+    <table class="erp-table">
+        <thead><tr><th>Date</th><th>Product</th><th>Supplier</th><th>Qty</th><th>Total Cost</th></tr></thead>
+        <tbody>
+            @foreach (var po in Model)
+            {
+                <tr>
+                    <td>@po.PurchasedAt.ToString("dd MMM yyyy")</td>
+                    <td>@po.ProductName</td>
+                    <td>@po.SupplierName</td>
+                    <td>@po.Quantity</td>
+                    <td>Rs. @po.TotalCost.ToString("N0")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

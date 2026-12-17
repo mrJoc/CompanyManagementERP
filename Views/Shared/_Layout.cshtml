@@ -1,0 +1,31 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Company ERP</title>
+    <link rel="stylesheet" href="~/css/erp.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="erp-shell">
+        <aside class="erp-sidebar">
+            <div class="erp-brand">Company<span>ERP</span></div>
+            <a class="erp-nav @(ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")" asp-action="Index">Dashboard</a>
+            <a class="erp-nav @(ViewContext.RouteData.Values["action"]?.ToString() == "Inventory" ? "active" : "")" asp-action="Inventory">Inventory & Products</a>
+            <a class="erp-nav @(ViewContext.RouteData.Values["action"]?.ToString() == "Purchases" ? "active" : "")" asp-action="Purchases">Purchase Orders</a>
+            <a class="erp-nav @(ViewContext.RouteData.Values["action"]?.ToString() == "Employees" ? "active" : "")" asp-action="Employees">HR & Salary Payroll</a>
+            <a class="erp-nav @(ViewContext.RouteData.Values["action"]?.ToString() == "Expenses" ? "active" : "")" asp-action="Expenses">Direct / Indirect Expenses</a>
+            <form asp-action="Logout" method="post" style="margin-top:auto; padding-top:16px;">
+                <button type="submit" class="btn-sm" style="width:100%;">Logout (@User.Identity?.Name)</button>
+            </form>
+        </aside>
+        <main class="erp-main">
+            @if (TempData["Toast"] != null)
+            {
+                <div class="toast-ok">@TempData["Toast"]</div>
+            }
+            @RenderBody()
+        </main>
+    </div>
+</body>
+</html>

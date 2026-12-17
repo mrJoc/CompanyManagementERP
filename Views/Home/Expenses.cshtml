@@ -1,0 +1,40 @@
+@model List<CompanyManagementERP.Models.ExpenseEntry>
+@{
+    ViewData["Title"] = "Direct & Indirect Expenses";
+}
+
+<h1 style="margin-top:0;">Direct &amp; Indirect Expense Tracker</h1>
+
+<div class="erp-card">
+    <h2 style="margin-top:0;">Record Expense</h2>
+    <form asp-action="AddExpense" method="post" class="form-row">
+        <div>
+            <label>Expense Type</label>
+            <select class="inp" name="expenseType">
+                <option value="Direct">Direct Expense</option>
+                <option value="Indirect">Indirect Expense</option>
+            </select>
+        </div>
+        <div><label>Description</label><input class="inp" name="title" required placeholder="e.g. Logistics / Electricity" /></div>
+        <div><label>Amount (Rs.)</label><input class="inp" type="number" name="amount" required value="5000" /></div>
+        <div><button type="submit" class="btn-erp" style="width:100%;">Save Expense</button></div>
+    </form>
+</div>
+
+<div class="erp-card">
+    <h2 style="margin-top:0;">Expense Ledger (@Model.Count)</h2>
+    <table class="erp-table">
+        <thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Amount</th></tr></thead>
+        <tbody>
+            @foreach (var ex in Model)
+            {
+                <tr>
+                    <td>@ex.RecordedAt.ToString("dd MMM yyyy")</td>
+                    <td><span class="pill @(ex.ExpenseType == "Direct" ? "pill-blue" : "pill-amber")">@ex.ExpenseType</span></td>
+                    <td>@ex.Title</td>
+                    <td>Rs. @ex.Amount.ToString("N0")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
