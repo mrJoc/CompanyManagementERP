@@ -65,6 +65,31 @@ namespace CompanyManagementERP.Models
         public DateTime Timestamp { get; set; } = DateTime.Now;
     }
 
+    public class CsrInitiative
+    {
+        public int Id { get; set; }
+        public string Title { get; set; } = string.Empty;
+        public string Category { get; set; } = "Education";
+        public decimal BudgetAllocated { get; set; }
+        public decimal AmountSpent { get; set; }
+        public string Status { get; set; } = "Active";
+        public DateTime RecordedAt { get; set; } = DateTime.Now;
+    }
+
+    public class SaleRecord
+    {
+        public int Id { get; set; }
+        public int ProductId { get; set; }
+        public string ProductName { get; set; } = string.Empty;
+        public string CustomerName { get; set; } = string.Empty;
+        public int Quantity { get; set; }
+        public decimal Subtotal { get; set; }
+        public decimal GstPercent { get; set; } = 18;
+        public decimal GstAmount { get; set; }
+        public decimal TotalAmount { get; set; }
+        public DateTime SoldAt { get; set; } = DateTime.Now;
+    }
+
     public class ErpDashboardViewModel
     {
         public int TotalProducts { get; set; }
@@ -75,6 +100,11 @@ namespace CompanyManagementERP.Models
         public decimal TotalPurchases { get; set; }
         public decimal DirectExpenses { get; set; }
         public decimal IndirectExpenses { get; set; }
+        public decimal TotalRevenue { get; set; }
+        public decimal TotalGstCollected { get; set; }
+        public decimal TotalCsrSpent { get; set; }
+        public decimal NetProfit { get; set; }
+        public decimal EstimatedCorpTax { get; set; }
         public List<ProductItem> LowStockItems { get; set; } = new();
         public List<ExpenseEntry> RecentExpenses { get; set; } = new();
     }

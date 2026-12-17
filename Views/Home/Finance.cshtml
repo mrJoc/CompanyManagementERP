@@ -1,0 +1,100 @@
+@model List<CompanyManagementERP.Models.CsrInitiative>
+@{
+    ViewData["Title"] = "Profit, Tax & CSR Management";
+    var dash = ViewBag.Dashboard as CompanyManagementERP.Models.ErpDashboardViewModel ?? new();
+    var products = ViewBag.Products as List<CompanyManagementERP.Models.ProductItem> ?? new();
+    var sales = ViewBag.Sales as List<CompanyManagementERP.Models.SaleRecord> ?? new();
+    var statutoryCsrTarget = dash.NetProfit > 0 ? Math.Round(dash.NetProfit * 0.02m, 0) : 0;
+}
+
+<h1 style="margin-top:0;">Profit &amp; Loss, Tax (GST) &amp; CSR Management</h1>
+
+<div class="kpi-grid">
+    <div class="kpi-box"><div class="kpi-label">Total Revenue</div><div class="kpi-val">Rs. @dash.TotalRevenue.ToString("N0")</div></div>
+    <div class="kpi-box"><div class="kpi-label">Net Profit (After Tax)</div><div class="kpi-val">Rs. @dash.NetProfit.ToString("N0")</div></div>
+    <div class="kpi-box"><div class="kpi-label">GST Collected</div><div class="kpi-val">Rs. @dash.TotalGstCollected.ToString("N0")</div></div>
+    <div class="kpi-box"><div class="kpi-label">Est. Corporate Tax (25%)</div><div class="kpi-val">Rs. @dash.EstimatedCorpTax.ToString("N0")</div></div>
+    <div class="kpi-box"><div class="kpi-label">CSR Spent (2% Target: Rs. @statutoryCsrTarget.ToString("N0"))</div><div class="kpi-val">Rs. @dash.TotalCsrSpent.ToString("N0")</div></div>
+</div>
+
+<div class="erp-card">
+    <h2 style="margin-top:0;">Record Product Sale (with GST Calculation)</h2>
+    <form asp-action="RecordSale" method="post" class="form-row">
+        <div>
+            <label>Product</label>
+            <select class="inp" name="productId">
+                @foreach (var p in products)
+                {
+                    <option value="@p.Id">@p.Name (Rs. @p.UnitPrice.ToString("N0"), Stock: @p.StockQty)</option>
+                }
+            </select>
+        </div>
+        <div><label>Customer / Client</label><input class="inp" name="customerName" required placeholder="Client Pvt Ltd" /></div>
+        <div><label>Quantity</label><input class="inp" type="number" name="quantity" value="5" min="1" /></div>
+        <div>
+            <label>GST Slab (%)</label>
+            <select class="inp" name="gstPercent">
+                <option value="18">18% GST</option>
+                <option value="12">12% GST</option>
+                <option value="5">5% GST</option>
+            </select>
+        </div>
+        <div><button type="submit" class="btn-erp" style="width:100%;">Record Sale</button></div>
+    </form>
+</div>
+
+<div class="erp-card">
+    <h2 style="margin-top:0;">Sales &amp; Tax Ledger (@sales.Count)</h2>
+    <table class="erp-table">
+        <thead><tr><th>Date</th><th>Customer</th><th>Product</th><th>Qty</th><th>Subtotal</th><th>GST</th><th>Total</th></tr></thead>
+        <tbody>
+            @foreach (var s in sales)
+            {
+                <tr>
+                    <td>@s.SoldAt.ToString("dd MMM yyyy")</td>
+                    <td>@s.CustomerName</td>
+                    <td>@s.ProductName</td>
+                    <td>@s.Quantity</td>
+                    <td>Rs. @s.Subtotal.ToString("N0")</td>
+                    <td>Rs. @s.GstAmount.ToString("N0") (@s.GstPercent%)</td>
+                    <td><strong>Rs. @s.TotalAmount.ToString("N0")</strong></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="erp-card">
+    <h2 style="margin-top:0;">Add CSR Initiative (Corporate Social Responsibility)</h2>
+    <form asp-action="AddCsrInitiative" method="post" class="form-row">
+        <div><label>Initiative Title</label><input class="inp" name="title" required placeholder="e.g. Community Skill Center" /></div>
+        <div>
+            <label>Category</label>
+            <select class="inp" name="category">
+                <option>Education</option>
+                <option>Healthcare</option>
+                <option>Environment</option>
+                <option>Rural Development</option>
+            </select>
+        </div>
+        <div><label>Budget (Rs.)</label><input class="inp" type="number" name="budgetAllocated" value="20000" /></div>
+        <div><label>Amount Spent (Rs.)</label><input class="inp" type="number" name="amountSpent" value="10000" /></div>
+        <div><button type="submit" class="btn-erp" style="width:100%;">Save CSR</button></div>
+    </form>
+
+    <table class="erp-table" style="margin-top:16px;">
+        <thead><tr><th>Initiative</th><th>Category</th><th>Budget</th><th>Spent</th><th>Status</th></tr></thead>
+        <tbody>
+            @foreach (var c in Model)
+            {
+                <tr>
+                    <td>@c.Title</td>
+                    <td><span class="pill pill-blue">@c.Category</span></td>
+                    <td>Rs. @c.BudgetAllocated.ToString("N0")</td>
+                    <td>Rs. @c.AmountSpent.ToString("N0")</td>
+                    <td><span class="pill pill-green">@c.Status</span></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

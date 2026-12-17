@@ -184,6 +184,44 @@ namespace CompanyManagementERP.Controllers
             return RedirectToAction(nameof(Expenses));
         }
 
+        // Displays Profit & Loss, GST/Tax Summary, Sales, and CSR Management
+        [Authorize]
+        public IActionResult Finance()
+        {
+            ViewBag.Dashboard = _repo.GetDashboard();
+            ViewBag.Products = _repo.GetProducts();
+            ViewBag.Sales = _repo.GetSales();
+            return View(_repo.GetCsrInitiatives());
+        }
+
+        // Records a customer sale with GST calculation and stock decrement in ADO.NET
+        [Authorize(Roles = "Admin,InventoryManager")]
+        [HttpPost]
+        public IActionResult RecordSale(int productId, string customerName, int quantity, decimal gstPercent)
+        {
+            if (productId > 0 && quantity > 0)
+            {
+                _repo.RecordSale(productId, customerName?.Trim() ?? "Customer", quantity, gstPercent > 0 ? gstPercent : 18);
+                _repo.LogAudit(CurrentUser, CurrentRole, "Record Sale", $"ProductId={productId}, Customer={customerName}, Qty={quantity}, GST={gstPercent}%");
+                TempData["Toast"] = "Sale recorded with GST & stock updated.";
+            }
+            return RedirectToAction(nameof(Finance));
+        }
+
+        // Adds a Corporate Social Responsibility (CSR) initiative (Admin only)
+        [Authorize(Roles = "Admin")]
+        [HttpPost]
+        public IActionResult AddCsrInitiative(string title, string category, decimal budgetAllocated, decimal amountSpent)
+        {
+            if (!string.IsNullOrWhiteSpace(title))
+            {
+                _repo.AddCsrInitiative(title.Trim(), category ?? "Education", budgetAllocated, amountSpent);
+                _repo.LogAudit(CurrentUser, CurrentRole, "Add CSR Initiative", $"{title.Trim()} ({category}), Spent=Rs.{amountSpent:N0}");
+                TempData["Toast"] = $"CSR initiative '{title.Trim()}' recorded.";
+            }
+            return RedirectToAction(nameof(Finance));
+        }
+
         // Displays user login history, timestamps, and role permission audit trail
         [Authorize]
         public IActionResult AuditLogs() => View(_repo.GetAuditLogs());

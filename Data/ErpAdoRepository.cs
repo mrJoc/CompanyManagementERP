@@ -76,6 +76,27 @@ namespace CompanyManagementERP.Data
                         Action TEXT NOT NULL,
                         Details TEXT NOT NULL,
                         Timestamp TEXT NOT NULL
+                    );
+                    CREATE TABLE IF NOT EXISTS Sales (
+                        Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        ProductId INTEGER NOT NULL,
+                        ProductName TEXT NOT NULL,
+                        CustomerName TEXT NOT NULL,
+                        Quantity INTEGER NOT NULL,
+                        Subtotal REAL NOT NULL,
+                        GstPercent REAL NOT NULL,
+                        GstAmount REAL NOT NULL,
+                        TotalAmount REAL NOT NULL,
+                        SoldAt TEXT NOT NULL
+                    );
+                    CREATE TABLE IF NOT EXISTS CsrInitiatives (
+                        Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        Title TEXT NOT NULL,
+                        Category TEXT NOT NULL,
+                        BudgetAllocated REAL NOT NULL,
+                        AmountSpent REAL NOT NULL,
+                        Status TEXT NOT NULL,
+                        RecordedAt TEXT NOT NULL
                     );";
                 cmd.ExecuteNonQuery();
             }
@@ -104,7 +125,15 @@ namespace CompanyManagementERP.Data
 
                     INSERT INTO Expenses (ExpenseType, Title, Amount, RecordedAt) VALUES
                     ('Direct', 'Raw Packaging & Freight', 14500, @dt),
-                    ('Indirect', 'Cloud Hosting & Office Utilities', 9200, @dt);";
+                    ('Indirect', 'Cloud Hosting & Office Utilities', 9200, @dt);
+
+                    INSERT INTO Sales (ProductId, ProductName, CustomerName, Quantity, Subtotal, GstPercent, GstAmount, TotalAmount, SoldAt) VALUES
+                    (1, 'Industrial Barcode Scanner', 'Himalayan Retail Pvt Ltd', 45, 240000, 18, 43200, 283200, @dt),
+                    (2, 'Thermal Receipt Printer', 'Metro Mart Logistics', 20, 165000, 18, 29700, 194700, @dt);
+
+                    INSERT INTO CsrInitiatives (Title, Category, BudgetAllocated, AmountSpent, Status, RecordedAt) VALUES
+                    ('Rural Digital Literacy & School Lab', 'Education', 15000, 12000, 'Active', @dt),
+                    ('Clean Drinking Water & Tree Plantation', 'Environment', 10000, 6500, 'Active', @dt);";
                 seedCmd.Parameters.AddWithValue("@dt", DateTime.Now.ToString("O"));
                 seedCmd.ExecuteNonQuery();
                 tx.Commit();
@@ -342,12 +371,133 @@ namespace CompanyManagementERP.Data
             return list;
         }
 
+        // Executes an atomic ADO.NET transaction: records customer sale, calculates GST, and decrements stock
+        public void RecordSale(int productId, string customerName, int quantity, decimal gstPercent)
+        {
+            using var conn = new SqliteConnection(_connStr);
+            conn.Open();
+            using var tx = conn.BeginTransaction();
+
+            string prodName = "Product";
+            decimal unitPrice = 0;
+            using (var findCmd = conn.CreateCommand())
+            {
+                findCmd.Transaction = tx;
+                findCmd.CommandText = "SELECT Name, UnitPrice FROM Products WHERE Id = @id;";
+                findCmd.Parameters.AddWithValue("@id", productId);
+                using var r = findCmd.ExecuteReader();
+                if (r.Read())
+                {
+                    prodName = r.GetString(0);
+                    unitPrice = Convert.ToDecimal(r.GetDouble(1));
+                }
+            }
+
+            using (var updCmd = conn.CreateCommand())
+            {
+                updCmd.Transaction = tx;
+                updCmd.CommandText = "UPDATE Products SET StockQty = MAX(0, StockQty - @qty) WHERE Id = @id;";
+                updCmd.Parameters.AddWithValue("@qty", quantity);
+                updCmd.Parameters.AddWithValue("@id", productId);
+                updCmd.ExecuteNonQuery();
+            }
+
+            var subtotal = unitPrice * quantity;
+            var gstAmt = Math.Round(subtotal * gstPercent / 100m, 2);
+            var totalAmt = subtotal + gstAmt;
+
+            using (var insCmd = conn.CreateCommand())
+            {
+                insCmd.Transaction = tx;
+                insCmd.CommandText = "INSERT INTO Sales (ProductId, ProductName, CustomerName, Quantity, Subtotal, GstPercent, GstAmount, TotalAmount, SoldAt) VALUES (@pid, @pname, @cust, @qty, @sub, @gp, @ga, @tot, @dt);";
+                insCmd.Parameters.AddWithValue("@pid", productId);
+                insCmd.Parameters.AddWithValue("@pname", prodName);
+                insCmd.Parameters.AddWithValue("@cust", customerName);
+                insCmd.Parameters.AddWithValue("@qty", quantity);
+                insCmd.Parameters.AddWithValue("@sub", (double)subtotal);
+                insCmd.Parameters.AddWithValue("@gp", (double)gstPercent);
+                insCmd.Parameters.AddWithValue("@ga", (double)gstAmt);
+                insCmd.Parameters.AddWithValue("@tot", (double)totalAmt);
+                insCmd.Parameters.AddWithValue("@dt", DateTime.Now.ToString("O"));
+                insCmd.ExecuteNonQuery();
+            }
+
+            tx.Commit();
+        }
+
+        public List<SaleRecord> GetSales()
+        {
+            var list = new List<SaleRecord>();
+            using var conn = new SqliteConnection(_connStr);
+            conn.Open();
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "SELECT Id, ProductId, ProductName, CustomerName, Quantity, Subtotal, GstPercent, GstAmount, TotalAmount, SoldAt FROM Sales ORDER BY Id DESC;";
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                list.Add(new SaleRecord
+                {
+                    Id = reader.GetInt32(0),
+                    ProductId = reader.GetInt32(1),
+                    ProductName = reader.GetString(2),
+                    CustomerName = reader.GetString(3),
+                    Quantity = reader.GetInt32(4),
+                    Subtotal = Convert.ToDecimal(reader.GetDouble(5)),
+                    GstPercent = Convert.ToDecimal(reader.GetDouble(6)),
+                    GstAmount = Convert.ToDecimal(reader.GetDouble(7)),
+                    TotalAmount = Convert.ToDecimal(reader.GetDouble(8)),
+                    SoldAt = DateTime.Parse(reader.GetString(9))
+                });
+            }
+            return list;
+        }
+
+        public List<CsrInitiative> GetCsrInitiatives()
+        {
+            var list = new List<CsrInitiative>();
+            using var conn = new SqliteConnection(_connStr);
+            conn.Open();
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "SELECT Id, Title, Category, BudgetAllocated, AmountSpent, Status, RecordedAt FROM CsrInitiatives ORDER BY Id DESC;";
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                list.Add(new CsrInitiative
+                {
+                    Id = reader.GetInt32(0),
+                    Title = reader.GetString(1),
+                    Category = reader.GetString(2),
+                    BudgetAllocated = Convert.ToDecimal(reader.GetDouble(3)),
+                    AmountSpent = Convert.ToDecimal(reader.GetDouble(4)),
+                    Status = reader.GetString(5),
+                    RecordedAt = DateTime.Parse(reader.GetString(6))
+                });
+            }
+            return list;
+        }
+
+        public void AddCsrInitiative(string title, string category, decimal budget, decimal spent)
+        {
+            using var conn = new SqliteConnection(_connStr);
+            conn.Open();
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "INSERT INTO CsrInitiatives (Title, Category, BudgetAllocated, AmountSpent, Status, RecordedAt) VALUES (@t, @c, @b, @s, 'Active', @dt);";
+            cmd.Parameters.AddWithValue("@t", title);
+            cmd.Parameters.AddWithValue("@c", category);
+            cmd.Parameters.AddWithValue("@b", (double)budget);
+            cmd.Parameters.AddWithValue("@s", (double)spent);
+            cmd.Parameters.AddWithValue("@dt", DateTime.Now.ToString("O"));
+            cmd.ExecuteNonQuery();
+        }
+
         public ErpDashboardViewModel GetDashboard()
         {
             var products = GetProducts();
             var employees = GetEmployees();
             var purchases = GetPurchases();
             var expenses = GetExpenses();
+            var sales = GetSales();
+            var csrList = GetCsrInitiatives();
 
             decimal invVal = 0;
             var lowItems = new List<ProductItem>();
@@ -370,6 +520,19 @@ namespace CompanyManagementERP.Data
                 else indirect += ex.Amount;
             }
 
+            decimal totalRev = 0, totalGst = 0;
+            foreach (var s in sales)
+            {
+                totalRev += s.Subtotal;
+                totalGst += s.GstAmount;
+            }
+
+            decimal totalCsr = 0;
+            foreach (var c in csrList) totalCsr += c.AmountSpent;
+
+            var grossProfit = totalRev - totalPurch - payroll - direct - indirect - totalCsr;
+            var estTax = grossProfit > 0 ? Math.Round(grossProfit * 0.25m, 0) : 0;
+
             return new ErpDashboardViewModel
             {
                 TotalProducts = products.Count,
@@ -380,6 +543,11 @@ namespace CompanyManagementERP.Data
                 TotalPurchases = totalPurch,
                 DirectExpenses = direct,
                 IndirectExpenses = indirect,
+                TotalRevenue = totalRev,
+                TotalGstCollected = totalGst,
+                TotalCsrSpent = totalCsr,
+                NetProfit = grossProfit - estTax,
+                EstimatedCorpTax = estTax,
                 LowStockItems = lowItems,
                 RecentExpenses = expenses.Count > 5 ? expenses.GetRange(0, 5) : expenses
             };

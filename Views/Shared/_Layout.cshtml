@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -15,6 +15,7 @@
             <a class="erp-nav @(ViewContext.RouteData.Values["action"]?.ToString() == "Purchases" ? "active" : "")" asp-action="Purchases">Purchase Orders</a>
             <a class="erp-nav @(ViewContext.RouteData.Values["action"]?.ToString() == "Employees" ? "active" : "")" asp-action="Employees">HR & Salary Payroll</a>
             <a class="erp-nav @(ViewContext.RouteData.Values["action"]?.ToString() == "Expenses" ? "active" : "")" asp-action="Expenses">Direct / Indirect Expenses</a>
+            <a class="erp-nav @(ViewContext.RouteData.Values["action"]?.ToString() == "Finance" ? "active" : "")" asp-action="Finance">Profit, Tax &amp; CSR</a>
             <a class="erp-nav @(ViewContext.RouteData.Values["action"]?.ToString() == "AuditLogs" ? "active" : "")" asp-action="AuditLogs">Login &amp; Audit Logs</a>
             <form asp-action="Logout" method="post" style="margin-top:auto; padding-top:16px;">
                 <div style="font-size:0.78rem; color:#93c5fd; margin-bottom:8px;">Role: @User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value</div>
