@@ -68,6 +68,14 @@ namespace CompanyManagementERP.Data
                         Title TEXT NOT NULL,
                         Amount REAL NOT NULL,
                         RecordedAt TEXT NOT NULL
+                    );
+                    CREATE TABLE IF NOT EXISTS AuditLogs (
+                        Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        Username TEXT NOT NULL,
+                        Role TEXT NOT NULL,
+                        Action TEXT NOT NULL,
+                        Details TEXT NOT NULL,
+                        Timestamp TEXT NOT NULL
                     );";
                 cmd.ExecuteNonQuery();
             }
@@ -294,6 +302,44 @@ namespace CompanyManagementERP.Data
             cmd.Parameters.AddWithValue("@amt", (double)amount);
             cmd.Parameters.AddWithValue("@dt", DateTime.Now.ToString("O"));
             cmd.ExecuteNonQuery();
+        }
+
+        // Records user login, logout, and data modification audit trail in ADO.NET
+        public void LogAudit(string username, string role, string action, string details)
+        {
+            using var conn = new SqliteConnection(_connStr);
+            conn.Open();
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "INSERT INTO AuditLogs (Username, Role, Action, Details, Timestamp) VALUES (@u, @r, @a, @d, @ts);";
+            cmd.Parameters.AddWithValue("@u", username);
+            cmd.Parameters.AddWithValue("@r", role);
+            cmd.Parameters.AddWithValue("@a", action);
+            cmd.Parameters.AddWithValue("@d", details);
+            cmd.Parameters.AddWithValue("@ts", DateTime.Now.ToString("O"));
+            cmd.ExecuteNonQuery();
+        }
+
+        public List<AuditLogEntry> GetAuditLogs()
+        {
+            var list = new List<AuditLogEntry>();
+            using var conn = new SqliteConnection(_connStr);
+            conn.Open();
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "SELECT Id, Username, Role, Action, Details, Timestamp FROM AuditLogs ORDER BY Id DESC LIMIT 100;";
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                list.Add(new AuditLogEntry
+                {
+                    Id = reader.GetInt32(0),
+                    Username = reader.GetString(1),
+                    Role = reader.GetString(2),
+                    Action = reader.GetString(3),
+                    Details = reader.GetString(4),
+                    Timestamp = DateTime.Parse(reader.GetString(5))
+                });
+            }
+            return list;
         }
 
         public ErpDashboardViewModel GetDashboard()

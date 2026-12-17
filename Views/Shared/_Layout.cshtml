@@ -15,7 +15,9 @@
             <a class="erp-nav @(ViewContext.RouteData.Values["action"]?.ToString() == "Purchases" ? "active" : "")" asp-action="Purchases">Purchase Orders</a>
             <a class="erp-nav @(ViewContext.RouteData.Values["action"]?.ToString() == "Employees" ? "active" : "")" asp-action="Employees">HR & Salary Payroll</a>
             <a class="erp-nav @(ViewContext.RouteData.Values["action"]?.ToString() == "Expenses" ? "active" : "")" asp-action="Expenses">Direct / Indirect Expenses</a>
+            <a class="erp-nav @(ViewContext.RouteData.Values["action"]?.ToString() == "AuditLogs" ? "active" : "")" asp-action="AuditLogs">Login &amp; Audit Logs</a>
             <form asp-action="Logout" method="post" style="margin-top:auto; padding-top:16px;">
+                <div style="font-size:0.78rem; color:#93c5fd; margin-bottom:8px;">Role: @User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value</div>
                 <button type="submit" class="btn-sm" style="width:100%;">Logout (@User.Identity?.Name)</button>
             </form>
         </aside>

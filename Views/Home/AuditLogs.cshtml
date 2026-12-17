@@ -1,0 +1,49 @@
+@model List<CompanyManagementERP.Models.AuditLogEntry>
+@{
+    ViewData["Title"] = "Login & Change Audit Logs";
+}
+
+<h1 style="margin-top:0;">Login History, Role Permissions &amp; Audit Trail</h1>
+
+<div class="erp-card">
+    <h2 style="margin-top:0;">Role-Based Access Control (RBAC) Permissions</h2>
+    <table class="erp-table">
+        <thead><tr><th>Role</th><th>Login Account</th><th>Allowed Changes &amp; Modules</th></tr></thead>
+        <tbody>
+            <tr>
+                <td><span class="pill pill-blue">Admin</span></td>
+                <td>admin@companyerp.in</td>
+                <td>Full access: Inventory, Purchase Orders, HR &amp; Salary Disbursement, Direct/Indirect Expenses, Audit Logs</td>
+            </tr>
+            <tr>
+                <td><span class="pill pill-green">HRManager</span></td>
+                <td>hr@companyerp.in</td>
+                <td>Can add Employees and disburse Salaries; read-only view for Inventory, Purchases &amp; Expenses</td>
+            </tr>
+            <tr>
+                <td><span class="pill pill-amber">InventoryManager</span></td>
+                <td>inventory@companyerp.in</td>
+                <td>Can add Products and record Purchase Orders; read-only view for HR, Payroll &amp; Expenses</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="erp-card">
+    <h2 style="margin-top:0;">Login &amp; Modification Audit Trail (@Model.Count)</h2>
+    <table class="erp-table">
+        <thead><tr><th>Timestamp</th><th>User</th><th>Role</th><th>Action</th><th>Details</th></tr></thead>
+        <tbody>
+            @foreach (var log in Model)
+            {
+                <tr>
+                    <td>@log.Timestamp.ToString("dd MMM yyyy HH:mm:ss")</td>
+                    <td><strong>@log.Username</strong></td>
+                    <td><span class="pill pill-blue">@log.Role</span></td>
+                    <td>@log.Action</td>
+                    <td>@log.Details</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

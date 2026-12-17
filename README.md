@@ -4,7 +4,7 @@ An enterprise **Company Management ERP** built with **C#, ASP.NET Core MVC (.NET
 
 ## Technologies Used
 - **Backend & Data Access:** C#, ASP.NET Core MVC (.NET 10), Pure **ADO.NET** (`Microsoft.Data.Sqlite` / SQL-compatible parameterized queries & `BeginTransaction()` atomic updates)
-- **Security:** ASP.NET Core Cookie Authentication (`[Authorize]` / `[AllowAnonymous]`)
+- **Security & RBAC:** ASP.NET Core Cookie Authentication with Role-Based Access Control (`Admin`, `HRManager`, `InventoryManager`) and full ADO.NET Login & Modification Audit Trail (`AuditLogs`)
 - **Frontend:** Razor Views (`.cshtml`), HTML5, Clean Corporate CSS (`wwwroot/css/erp.css`)
 
 ## Core Modules
@@ -14,9 +14,10 @@ An enterprise **Company Management ERP** built with **C#, ASP.NET Core MVC (.NET
 - **HR, Employee & Salary Payroll:** Employee directory, attendance-based pro-rated salary calculation, and 1-click salary disbursement.
 - **Direct & Indirect Expenses:** Expense categorization and ledger tracking.
 
-## Demo Login
-- **Username:** `admin@companyerp.in`
-- **Password:** `Admin@123`
+## Demo Role Logins
+- **Admin (Full Access):** `admin@companyerp.in` / `Admin@123`
+- **HR Manager (Employees & Payroll):** `hr@companyerp.in` / `Hr@123`
+- **Inventory Manager (Products & Purchases):** `inventory@companyerp.in` / `Inv@123`
 
 ## Run Locally
 ```bash

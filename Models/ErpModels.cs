@@ -55,6 +55,16 @@ namespace CompanyManagementERP.Models
         public DateTime RecordedAt { get; set; } = DateTime.Now;
     }
 
+    public class AuditLogEntry
+    {
+        public int Id { get; set; }
+        public string Username { get; set; } = string.Empty;
+        public string Role { get; set; } = string.Empty;
+        public string Action { get; set; } = string.Empty;
+        public string Details { get; set; } = string.Empty;
+        public DateTime Timestamp { get; set; } = DateTime.Now;
+    }
+
     public class ErpDashboardViewModel
     {
         public int TotalProducts { get; set; }
